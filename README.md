@@ -55,11 +55,30 @@ Configuration (copy `.env.example` to `.env`):
 
 ## Deploy
 
-`npm run build` produces a fully static `dist/` folder. Put it on any static host:
+`npm run build` produces a fully static `dist/` folder. Put it on any static host. In every option except Docker,
+the security headers (CSP, `no-store` on HTML, `no-referrer`, frame denial) come from `client/public/_headers`,
+which the build copies to `dist/_headers`.
 
-- **Netlify / Cloudflare Pages:** build command `npm run build`, output directory `dist`. Security headers
-  (CSP, `no-store` on HTML, `no-referrer`, frame denial) come from `client/public/_headers`, which ends up in
-  `dist/_headers`.
+- **Cloudflare (Workers with static assets), the recommended option.** `wrangler.jsonc` serves `dist/` with no
+  server code and falls back to `index.html` for unknown paths. In the dashboard go to **Workers & Pages → Create
+  application → From Git Repository**, pick this repo, and set:
+
+  | Setting | Value |
+  | --- | --- |
+  | Project name | `passwordr` (must match `name` in `wrangler.jsonc`) |
+  | Production branch | `main` |
+  | Build command | `npm run build` |
+  | Deploy command | `npx wrangler deploy` (the default) |
+  | Non-production branch deploy command | leave the default |
+  | Root directory | leave blank |
+
+  Node comes from `.nvmrc` (24). If a build uses the wrong version, add a build variable `NODE_VERSION` = `24`
+  under the Worker's **Settings → Build**. Each push to `main` redeploys to `passwordr.<your-subdomain>.workers.dev`.
+  Add a custom domain under **Settings → Domains & Routes**.
+
+  From your own machine you can instead run `npx wrangler login` once, then `npm run deploy`.
+  `npm run preview:cf` serves the build locally in Cloudflare's runtime, with the real headers.
+- **Netlify / Cloudflare Pages:** build command `npm run build`, output directory `dist`.
 - **GitHub Pages / S3 / anything else:** upload `dist/`. The CSP is also embedded as a `<meta>` tag, but hosts that
   can't set headers lose `frame-ancestors` and the cache headers. To serve from a sub-path, set Vite's
   [`base`](https://vite.dev/config/shared-options.html#base).
@@ -79,7 +98,7 @@ the response headers.
 docs/                      ARCHITECTURE.md, INSPECTION.md
 client/
   index.html
-  public/_headers          security headers for Netlify / Cloudflare Pages
+  public/_headers          security headers for Cloudflare and Netlify
   src/
     strength/              pure TS strength engine (no React)
       config.ts            every attacker rate, quantum assumption and threshold, with sources
@@ -91,6 +110,7 @@ client/
     lib/hibp.ts            optional k-anonymity breach check
     components/, pages/    React UI (shadcn/ui + Tailwind)
 security-headers.ts        single source for the Content-Security-Policy (+ a test that keeps copies in sync)
+wrangler.jsonc             Cloudflare Workers deployment (static assets)
 nginx.conf, Dockerfile     container deployment
 eslint.config.js           lint rules (Math.random / console banned in security code)
 .github/workflows/ci.yml   lint, typecheck, test, build, Docker header check
@@ -183,7 +203,7 @@ CI also builds the Docker image and checks its security headers.
 - CSP: `default-src 'self'`, no third-party scripts, and `connect-src` limited to the site itself plus
   `api.pwnedpasswords.com` (used only if you turn on the breach check). Fonts and all other assets are served as
   same-origin files: nothing is inlined, nothing is loaded from a CDN.
-- Security headers come from `client/public/_headers` (Netlify, Cloudflare Pages) or `nginx.conf` (Docker):
+- Security headers come from `client/public/_headers` (Cloudflare, Netlify) or `nginx.conf` (Docker):
   CSP, `no-store` on HTML, `no-referrer`, `nosniff`, frame denial and a Permissions-Policy.
 
 ## Credits and licenses

@@ -52,6 +52,7 @@ lets the page contact its own origin and that one API, nothing else.
 | `client/public/_headers` | Response headers for Netlify / Cloudflare Pages. |
 | `security-headers.ts` | Single source of truth for the CSP. |
 | `vite.config.ts` | Dev/preview server (`PORT`, `HOST`), build to `dist/`, CSP meta injection. |
+| `wrangler.jsonc` | Cloudflare Workers deployment: serves `dist/` as static assets (no Worker code), with SPA fallback. |
 | `nginx.conf`, `Dockerfile` | Container image: Node 24 build stage, nginx on port 8080. |
 | `.github/workflows/ci.yml` | Lint, typecheck, test, build, bundle scan, Docker header check. |
 
@@ -121,8 +122,9 @@ zxcvbn's estimate is used.
 | Weak randomness | Only `crypto.getRandomValues`. ESLint makes `Math.random` and `console` errors in `strength/`, `generator/` and `hibp.ts`. Tests spy on `Math.random`. |
 | Header drift | `security-headers.ts` is the source; `security-headers.test.ts` fails if `_headers` or `nginx.conf` differ. |
 
-Where headers come from: Netlify and Cloudflare Pages use `dist/_headers`, Docker uses `nginx.conf`, and any static
-host gets the CSP `<meta>` tag, though a `<meta>` tag can't carry `frame-ancestors` or cache headers.
+Where headers come from: Cloudflare (Workers static assets or Pages) and Netlify use `dist/_headers`, Docker uses
+`nginx.conf`, and any static host gets the CSP `<meta>` tag, though a `<meta>` tag can't carry `frame-ancestors`
+or cache headers. Cloudflare reads `_headers` and does not serve it as a file.
 
 ## Testing
 
