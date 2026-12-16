@@ -69,8 +69,8 @@ export async function strengthenPassword(
           kind: "strengthened",
           breakdown:
             `your password (${base.bits.toFixed(1)} bits by zxcvbn) + ${n} random ` +
-            `${strategy === "words" ? "EFF words" : "characters"} (${added.toFixed(1)} bits); ` +
-            `zxcvbn rates the result ${analysis.bits.toFixed(1)} bits`,
+            `${strategy === "words" ? "EFF words" : "characters"} (${added.toFixed(1)} bits), ` +
+            `capped at zxcvbn's estimate`,
         });
         break;
       }

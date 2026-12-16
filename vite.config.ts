@@ -41,6 +41,9 @@ export default defineConfig(({ mode }) => {
       outDir: path.resolve(import.meta.dirname, "dist"),
       emptyOutDir: true,
       sourcemap: false,
+      // Emit every asset as a file. Inlined data: URIs (e.g. small font
+      // subsets) would be blocked by the CSP's font-src 'self'.
+      assetsInlineLimit: 0,
     },
     server: {
       port,

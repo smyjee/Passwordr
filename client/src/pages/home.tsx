@@ -119,17 +119,20 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
             data-bwignore=""
             data-form-type="other"
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-0 top-0 h-11 w-10"
-            onClick={() => setShowPassword(!showPassword)}
-            data-testid="button-toggle-password-visibility"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
+          {/* Wrapper carries the positioning: the themed Button's hover-elevate sets position: relative. */}
+          <div className="absolute inset-y-0 right-0 flex items-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-11 w-10"
+              onClick={() => setShowPassword(!showPassword)}
+              data-testid="button-toggle-password-visibility"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+          </div>
         </div>
       </div>
 
