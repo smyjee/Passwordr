@@ -54,9 +54,9 @@ never show more precision or certainty than the estimates have.
      only 5 characters of the SHA-1 hash are sent.
    - Full-width **Check password strength** button; Enter also checks.
    - The breach result, when the toggle was on.
-   - **Strength result:** score meter, the two rating cards, feedback, "What zxcvbn found", "How we calculate this".
+   - **Strength result:** score meter, the two rating cards, feedback, "Password strength estimator analysis",
+     "How we calculate this".
 3. **Generate a strong password** card:
-   - A `crypto.getRandomValues` badge.
    - Target-entropy slider (40–256 bits, step 4, default 128; shows "quantum-resistant" at 128 or more).
    - Tabs: **Characters** / **Passphrase** / **Strengthen mine**, each with its options and a live "N characters
      / N words needed" line.
@@ -80,14 +80,16 @@ Five equal segments (`h-2 rounded-full`), filled up to the zxcvbn score (0–4) 
 
 ### Post-quantum card
 - A rating badge (Weak even classically / Classically OK, marginal post-quantum / Strong / Quantum-resistant).
-- **Post-quantum bits** (bits ÷ 2) as the large figure.
-- Grover time **range**, the iteration count and the assumed rates, with the word "Speculative".
+- **Post-quantum bits** (bits ÷ 2) as the large figure, captioned "Effective bits per Grover's Algorithm
+  (hypothetical)".
+- "Grover, hypothetical machine": the time **range**, the iteration count and the assumed rates. The heading
+  already says the machine is hypothetical, so the card doesn't repeat it.
 - When it applies, a note that a classical GPU cluster would be faster.
-- The **Shor** note below a top border, always shown.
+- The card doesn't mention Shor. "How we calculate this" explains why Shor's algorithm doesn't affect passwords.
 
 ### Feedback and patterns
 - zxcvbn's warning (warning icon, `text-strength-weak`) and suggestions (lightbulb icon), in a `bg-muted/30` panel.
-- "What zxcvbn found": each match shows its token as `code`, a description such as `seasons word "summer"
+- "Password strength estimator analysis": each zxcvbn match shows its token as `code`, a description such as `seasons word "summer"
   (rank 2)`, and 10^x guesses. Brute-force segments are hidden unless they're the only match.
 
 ### "How we calculate this"

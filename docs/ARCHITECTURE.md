@@ -73,7 +73,8 @@ lets the page contact its own origin and that one API, nothing else.
    - The time range = iterations ÷ (hypothetical oracle rate) ÷ √M machines.
    - `classicalIsFaster` is set when a GPU cluster would finish first.
    - `shorNote` explains that Shor does not apply to passwords. There is deliberately no Shor time field, and a
-     test enforces that.
+     test enforces that. The UI shows this note in the "How we calculate this" explainer, not on the
+     post-quantum card.
 5. **`rating.ts`**: the classical rating comes from the zxcvbn score. The quantum-resistance rating comes from
    `bits` and the thresholds in config.
 

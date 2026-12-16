@@ -225,7 +225,7 @@ function EducationalSection() {
           <InfoCard
             icon={<Sparkles className="h-5 w-5" />}
             title="How it works"
-            description="zxcvbn models how real attackers guess: common-password lists, dictionary words, names, keyboard walks, l33t, dates and repeats. It doesn't just count character types."
+            description="The password strength estimator models how real attackers guess: common-password lists, dictionary words, names, keyboard walks, l33t, dates and repeats. It doesn't just count character types."
           />
           <InfoCard
             icon={<Shield className="h-5 w-5" />}

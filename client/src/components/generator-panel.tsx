@@ -129,10 +129,7 @@ export function GeneratorPanel({ currentPassword }: { currentPassword: string })
 
   return (
     <Card className="p-6 md:p-8 shadow-lg space-y-6" data-testid="card-generator">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h2 className="text-xl md:text-2xl font-semibold">Generate a strong password</h2>
-        <Badge variant="secondary" className="text-xs">crypto.getRandomValues</Badge>
-      </div>
+      <h2 className="text-xl md:text-2xl font-semibold">Generate a strong password</h2>
 
       <div className="space-y-2">
         <div className="flex justify-between text-sm">

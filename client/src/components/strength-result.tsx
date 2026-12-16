@@ -78,7 +78,7 @@ function QuantumCard({ result }: { result: Result }) {
         <div className={`text-3xl font-bold tabular-nums ${tone.text}`} data-testid="text-pq-bits">
           {formatBits(q.postQuantumBits)}
         </div>
-        <p className="text-xs text-muted-foreground">effective bits against Grover (classical bits ÷ 2)</p>
+        <p className="text-xs text-muted-foreground">Effective bits per Grover's Algorithm (hypothetical)</p>
       </div>
       <div className="text-xs space-y-1">
         <div className="flex justify-between gap-2">
@@ -88,8 +88,7 @@ function QuantumCard({ result }: { result: Result }) {
         <p className="text-muted-foreground">
           ≈10^{Math.max(0, Math.log10(q.groverIterations)).toFixed(1)} sequential iterations at{" "}
           {formatRate(q.oracleCallsPerSecond.min)}–{formatRate(q.oracleCallsPerSecond.max)}
-          {q.parallelMachines > 1 ? `, ${q.parallelMachines} machines (√M speed-up)` : ""}. Speculative: no such
-          machine exists.
+          {q.parallelMachines > 1 ? `, ${q.parallelMachines} machines (√M speed-up)` : ""}.
         </p>
         {q.classicalIsFaster && (
           <p className="text-muted-foreground">
@@ -98,9 +97,6 @@ function QuantumCard({ result }: { result: Result }) {
           </p>
         )}
       </div>
-      <p className="text-xs text-muted-foreground border-t pt-2" data-testid="text-shor-note">
-        <strong className="text-foreground">Shor:</strong> {q.shorNote}
-      </p>
     </Card>
   );
 }
@@ -135,7 +131,7 @@ export function StrengthResult({ result }: { result: Result }) {
       {patterns.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium flex items-center gap-2">
-            <ListTree className="h-4 w-4" /> What zxcvbn found
+            <ListTree className="h-4 w-4" /> Password strength estimator analysis
           </h4>
           <ul className="space-y-1" data-testid="list-patterns">
             {patterns.map((m) => (
