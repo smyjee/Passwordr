@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from "react";
-import { Eye, EyeOff, Lightbulb, Loader2, Lock, Search, Shield, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Lightbulb, Loader2, Lock, Search, Shield, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { checkPwned, HIBP_AVAILABLE } from "@/lib/hibp";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StrengthResult } from "@/components/strength-result";
 import { GeneratorPanel } from "@/components/generator-panel";
@@ -42,6 +44,8 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hibpEnabled, setHibpEnabled] = useState(false); // off by default, opt-in only
+  const [pwned, setPwned] = useState<{ count: number } | { error: string } | null>(null);
   const requestId = useRef(0);
 
   const hasPassword = password.length > 0;
@@ -54,17 +58,26 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
     try {
       const r = await analyze(password);
       if (id === requestId.current) setResult(r);
+      if (hibpEnabled) {
+        try {
+          const p = await checkPwned(password);
+          if (id === requestId.current) setPwned(p);
+        } catch {
+          if (id === requestId.current) setPwned({ error: "The breach check failed (network or service error)." });
+        }
+      }
     } catch {
       if (id === requestId.current) setError("Could not load the strength estimator. Check your connection and try again.");
     } finally {
       if (id === requestId.current) setLoading(false);
     }
-  }, [password]);
+  }, [password, hibpEnabled]);
 
   const handleChange = (value: string) => {
     onPasswordChange(value);
     requestId.current++; // drop any result for the previous text
     setResult(null);
+    setPwned(null);
     setLoading(false);
   };
 
@@ -120,6 +133,27 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
         </div>
       </div>
 
+      {HIBP_AVAILABLE && (
+        <div className="flex items-start gap-3 rounded-lg border p-3" data-testid="panel-hibp">
+          <Switch
+            id="hibp"
+            checked={hibpEnabled}
+            onCheckedChange={(v) => {
+              setHibpEnabled(v);
+              setPwned(null);
+            }}
+            data-testid="switch-hibp"
+          />
+          <Label htmlFor="hibp" className="text-sm font-normal leading-snug">
+            <span className="font-medium">Also check known breaches (optional, off by default)</span>
+            <span className="block text-xs text-muted-foreground mt-0.5">
+              Uses Have I Been Pwned&rsquo;s k-anonymity API: only the first 5 characters of your password&rsquo;s
+              SHA-1 hash are sent to api.pwnedpasswords.com. Your password and its full hash never leave this page.
+            </span>
+          </Label>
+        </div>
+      )}
+
       <Button
         onClick={() => void evaluate()}
         disabled={!hasPassword || loading}
@@ -132,6 +166,32 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
       </Button>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      {pwned && (
+        <div
+          className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
+            "count" in pwned && pwned.count > 0 ? "border-strength-very-weak/40 text-strength-very-weak" : ""
+          }`}
+          data-testid="text-hibp-result"
+        >
+          {"error" in pwned ? (
+            <span className="text-muted-foreground">{pwned.error}</span>
+          ) : pwned.count > 0 ? (
+            <>
+              <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
+              <span>
+                Found in known breaches {pwned.count.toLocaleString("en-US")} times. Attackers try these first, so do not
+                use this password, whatever the estimate below says.
+              </span>
+            </>
+          ) : (
+            <>
+              <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-strength-strong" />
+              <span className="text-muted-foreground">Not found in Have I Been Pwned&rsquo;s breach corpus.</span>
+            </>
+          )}
+        </div>
+      )}
 
       <AnimatePresence>
         {result && (

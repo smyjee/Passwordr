@@ -1,5 +1,5 @@
 {
-  "include": ["client/src/**/*", "vite.config.ts", "vitest.config.ts", "security-headers.ts", "scripts/**/*"],
+  "include": ["client/src/**/*", "vite.config.ts", "vitest.config.ts", "security-headers.ts", "*.test.ts"],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "incremental": true,

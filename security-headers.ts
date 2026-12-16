@@ -1,7 +1,7 @@
 /**
  * One place for the Content-Security-Policy. Used by vite.config.ts (as a
  * <meta> tag in the build) and mirrored in public/_headers and nginx.conf.
- * scripts/check-headers.ts fails the build if those copies drift.
+ * security-headers.test.ts fails if those copies drift.
  *
  * - script-src 'self': no inline or third-party scripts.
  * - style-src 'unsafe-inline': Radix UI and framer-motion set inline style

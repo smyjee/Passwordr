@@ -8,7 +8,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["client/src/**/*.test.ts"],
+    include: ["client/src/**/*.test.ts", "*.test.ts"],
     environment: "node",
     testTimeout: 20000,
   },
