@@ -1,9 +1,21 @@
 # Passwordr: Phase 1 inspection report and plan
 
-## Context
-This project ("Passwordr") was prototyped on Replit. You want to (1) understand it, (2) replace its homemade strength heuristic with zxcvbn plus an honest classical and quantum attack model, (3) use a CSPRNG for generation, and (4) remove Replit so it can be self-hosted. This file holds the Phase 1 findings and the plan for Phases 2–4. This report was written before any code changes (Phase 1).
+> **Status: historical.** This is the Phase 1 report written before any code changed. It describes the original
+> Replit prototype and the plan for rebuilding it. For the system as it is now built, see
+> [`ARCHITECTURE.md`](ARCHITECTURE.md). For places where the implementation departed from this plan, see
+> [As built](#as-built-differences-from-the-plan) at the end.
 
-Decisions you made: **fully static** (no server, DB, OpenAI, API keys or analytics) and **self-hosted fonts** (Inter and JetBrains Mono through @fontsource).
+## Context
+Passwordr was prototyped on Replit. The goals of the rebuild were to:
+1. document how the prototype works;
+2. replace its homemade strength heuristic with zxcvbn plus an honest classical and quantum attack model;
+3. use a CSPRNG for all generation;
+4. remove Replit so the app can be self-hosted.
+
+This file holds the Phase 1 findings and the plan for Phases 2–4.
+
+Decisions taken at the end of Phase 1: **fully static** (no server, database, OpenAI, API keys or analytics) and
+**self-hosted fonts** (Inter and JetBrains Mono through Fontsource).
 
 ---
 
@@ -167,3 +179,36 @@ Branch `self-host-zxcvbn`. Commits:
 2. `npm run build`. Check that `dist/` has no `server` files, and grep the bundle for `replit`, `Math.random` and `fonts.googleapis`.
 3. `npm run preview`, then open the page in a browser and take screenshots of the strength result (classical and quantum side by side) and the generators. Use the devtools Network tab to confirm no request carries the password; with HIBP on, only `/range/XXXXX` should go out.
 4. `docker build` and `docker run -p 8080:8080`, then `curl -I` to check the CSP and `no-store` headers.
+
+---
+
+## As built: differences from the plan
+
+Phases 2–4 were implemented on the `self-host-zxcvbn` branch. Everything in the plan above shipped, except for the
+differences below.
+
+| Planned | As built | Why |
+| --- | --- | --- |
+| Throttled online rate noted as "the zxcvbn figure" | 10/hour kept, but the comment now says zxcvbn's default is 100/hour | zxcvbn-ts actually uses 100/hour; 10/hour is a stricter NIST-style rate limit |
+| `VITE_ENABLE_HIBP=false` as the build default | The toggle is shown by default but always starts **off**; `VITE_ENABLE_HIBP=false` removes it from the build | Keeps the requested opt-in check discoverable without ever running it unasked |
+| `@fontsource/inter`, `@fontsource/jetbrains-mono` | `@fontsource-variable/*` | A single variable font file per subset |
+| `@vitest/coverage-v8` | Not added | Not needed for the requested checks |
+| A separate check that the CSP copies match | `security-headers.test.ts` (part of `npm test`) | The test suite already runs in CI |
+| Strengthen: "show only variants whose zxcvbn bits reach the target" | Credited bits = min(zxcvbn(variant), zxcvbn(original) + added random bits), and that must reach the target | Never credits more randomness than was added, nor more than zxcvbn allows |
+| Generator entropy as the headline for generated output | As planned. Measured: zxcvbn gives about 66 bits for a random 131-bit password and 190–200 bits for a 129-bit EFF passphrase | Confirms the plan's reasoning: zxcvbn can't infer the generating process |
+| Vite default asset inlining | `assetsInlineLimit: 0` | The browser check showed a small font subset inlined as `data:`, which `font-src 'self'` blocked |
+| Reuse the existing input markup | The show/hide button is wrapped in a positioned `div` | The theme's `hover-elevate` forces `position: relative`, which put the button below the field (a bug the prototype also had) |
+| nginx `log_format` inside `server {}` | Moved to the `http` level | nginx refuses `log_format` inside a server block |
+| `tailwind.config.ts` with `require()` plugins | ESM imports | Needed to pass ESLint |
+| `.nvmrc` pinned to 22 (Phase 4 plan) | `.nvmrc` = 24 (current LTS), `engines` ≥ 22.12 | Matches the Vitest 5 and ESLint 10 engine ranges |
+
+### Verification results
+- `npm ci && npm run lint && npm run typecheck && npm test && npm run build` passes: 62 tests.
+- **Headless Chrome against the production build:**
+  - Checking, all three generator modes and the explainer work.
+  - No request went to another origin or contained a password.
+  - No CSP violations.
+- **Docker image:** serves the CSP and security headers, `no-store` on HTML and immutable caching on assets, with
+  an SPA fallback.
+- **GitHub Actions CI** (`check` and `docker` jobs) passed on the pull request.
+- **Not yet tested:** the Have I Been Pwned check against the live API. It is unit-tested with a mocked `fetch`.

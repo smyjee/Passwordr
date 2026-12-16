@@ -15,7 +15,16 @@ A password strength checker and generator that runs entirely in your browser.
   only the first 5 characters of the password's SHA-1 hash (k-anonymity).
 
 The project began as a Replit prototype with an Express/Postgres/OpenAI backend. It is now a static site with no
-server. [`docs/INSPECTION.md`](docs/INSPECTION.md) records what the prototype did and why it was rebuilt.
+server.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the app is built: modules, data flow, security model, testing, build and runtime |
+| [`design_guidelines.md`](design_guidelines.md) | UI structure, components, colours and interaction rules |
+| [`docs/INSPECTION.md`](docs/INSPECTION.md) | The original prototype, why it was rebuilt, the plan, and how the result differs from that plan |
+| [`client/src/generator/WORDLIST_LICENSE.md`](client/src/generator/WORDLIST_LICENSE.md) | Source, checksum and license of the EFF wordlist |
 
 ## Run it locally
 
@@ -42,7 +51,7 @@ Configuration (copy `.env.example` to `.env`):
 | --- | --- | --- |
 | `PORT` | `3000` | Port for `dev` / `preview` |
 | `HOST` | `localhost` | Interface to bind; use `0.0.0.0` to expose it on your network |
-| `VITE_ENABLE_HIBP` | `true` | `false` removes the optional breach check from the build (it's always off until the user turns it on) |
+| `VITE_ENABLE_HIBP` | `true` | Build-time. `false` removes the optional breach check from the build; otherwise the toggle is shown but always starts off |
 
 ## Deploy
 
@@ -67,6 +76,7 @@ the response headers.
 ## Project layout
 
 ```
+docs/                      ARCHITECTURE.md, INSPECTION.md
 client/
   index.html
   public/_headers          security headers for Netlify / Cloudflare Pages
@@ -80,9 +90,13 @@ client/
     generator/             CSPRNG (rejection sampling), random chars, EFF passphrases, strengthen
     lib/hibp.ts            optional k-anonymity breach check
     components/, pages/    React UI (shadcn/ui + Tailwind)
-security-headers.ts        single source for the Content-Security-Policy
+security-headers.ts        single source for the Content-Security-Policy (+ a test that keeps copies in sync)
 nginx.conf, Dockerfile     container deployment
+eslint.config.js           lint rules (Math.random / console banned in security code)
+.github/workflows/ci.yml   lint, typecheck, test, build, Docker header check
 ```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what each module does.
 
 ## Methodology
 
@@ -145,15 +159,32 @@ The classical badge uses zxcvbn's 0–4 score.
 - Quantum figures are speculative by nature. They are there to show *scale* (halved bits, √M parallelism), not to
   predict a date.
 
+## Testing
+
+`npm test` runs 62 Vitest tests against the real zxcvbn dictionaries. They cover:
+
+- **Weak passwords:** known weak ones score low (`password`, `P@ssw0rd!`, `qwerty123`, dates, repeats).
+- **Random passwords:** a random 128-bit password scores 4.
+- **Quantum model:** Grover halves the bits, √M parallelism works, and the Shor note is present with no Shor time.
+- **Generators:** they reach their target entropy and use only the CSPRNG. Rejection sampling is checked with a
+  mocked source and a chi-square test.
+- **Breach check:** only a 5-character prefix is sent (mocked `fetch`).
+- **Security headers:** the CSP is the same in every place it's defined.
+
+CI also builds the Docker image and checks its security headers.
+
 ## Privacy and security
 
 - All checking and generation happen client-side. There is no backend, no analytics and no logging. The password
   field disables autocomplete, spellcheck and password-manager capture, and it is not inside a `<form>`, so it can
-  never be submitted into a URL.
+  never be submitted into a URL. Checking runs when you press **Check** or Enter, not as you type.
 - All randomness comes from `crypto.getRandomValues`, with rejection sampling to avoid modulo bias. ESLint fails the
   build if `Math.random` appears in the strength, generator or HIBP code.
 - CSP: `default-src 'self'`, no third-party scripts, and `connect-src` limited to the site itself plus
-  `api.pwnedpasswords.com` (used only if you turn on the breach check). Fonts are self-hosted.
+  `api.pwnedpasswords.com` (used only if you turn on the breach check). Fonts and all other assets are served as
+  same-origin files: nothing is inlined, nothing is loaded from a CDN.
+- Security headers come from `client/public/_headers` (Netlify, Cloudflare Pages) or `nginx.conf` (Docker):
+  CSP, `no-store` on HTML, `no-referrer`, `nosniff`, frame denial and a Permissions-Policy.
 
 ## Credits and licenses
 
