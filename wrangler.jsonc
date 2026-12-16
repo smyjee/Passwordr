@@ -1,0 +1,15 @@
+// Cloudflare Workers deployment: serves the static build in dist/ as a Worker
+// with static assets (no server code). Security headers come from dist/_headers,
+// copied there from client/public/_headers by the build.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "passwordr",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths fall back to index.html so client-side routes (and the 404 page) work.
+    "not_found_handling": "single-page-application"
+  },
+  // No Worker code runs, so no logs or analytics on requests are needed.
+  "observability": { "enabled": false }
+}

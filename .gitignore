@@ -25,3 +25,6 @@ Thumbs.db
 # Misc
 *.tar.gz
 vite.config.ts.timestamp-*
+
+# Wrangler (Cloudflare) local state
+.wrangler/
