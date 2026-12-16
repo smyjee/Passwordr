@@ -3,22 +3,14 @@ node_modules/
 
 # Build output
 dist/
-build/
-server/public/
 .vite/
+coverage/
+*.tsbuildinfo
 
-# Environment variables (you use DATABASE_URL via Neon/Postgres)
+# Environment variables
 .env
 .env.local
 .env.*.local
-
-# Replit internal state — must not be committed
-.local/
-.replit
-replit.nix
-.upm/
-.cache/
-.config/
 
 # Logs
 *.log
@@ -32,4 +24,4 @@ Thumbs.db
 
 # Misc
 *.tar.gz
-vite.config.ts.*
+vite.config.ts.timestamp-*
