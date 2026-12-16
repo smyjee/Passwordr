@@ -1,0 +1,164 @@
+# Passwordr
+
+A password strength checker and generator that runs entirely in your browser.
+
+- **Checks** a password with [zxcvbn-ts](https://github.com/zxcvbn-ts/zxcvbn), which models how real attackers
+  guess: leaked-password lists, English words, names, keyboard walks, l33t substitutions, dates, repeats and
+  sequences.
+- **Estimates crack times** for four documented classical attacker scenarios. It also shows an honest
+  **post-quantum** (Grover) estimate side by side, and explains why Shor's algorithm is irrelevant to passwords.
+- **Generates** random-character passwords and EFF-wordlist passphrases from `crypto.getRandomValues`, sized to a
+  target entropy (128 bits by default). It can also offer stronger variants of your own password, with the
+  honest caveat that a fresh random password is better.
+- **Privacy:** nothing you type is sent over the network, logged, stored, or put in a URL. An optional
+  [Have I Been Pwned](https://haveibeenpwned.com/Passwords) breach check is off by default; when turned on it sends
+  only the first 5 characters of the password's SHA-1 hash (k-anonymity).
+
+The project began as a Replit prototype with an Express/Postgres/OpenAI backend. It is now a static site with no
+server. [`docs/INSPECTION.md`](docs/INSPECTION.md) records what the prototype did and why it was rebuilt.
+
+## Run it locally
+
+Requires Node.js ≥ 22.12 (`.nvmrc` pins 24 LTS).
+
+```sh
+nvm use            # optional
+npm ci
+npm run dev        # http://localhost:3000
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server with hot reload |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint (also forbids `Math.random` in security code) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | Typecheck + production build into `dist/` |
+| `npm run preview` / `npm start` | Serve `dist/` locally |
+
+Configuration (copy `.env.example` to `.env`):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | Port for `dev` / `preview` |
+| `HOST` | `localhost` | Interface to bind; use `0.0.0.0` to expose it on your network |
+| `VITE_ENABLE_HIBP` | `true` | `false` removes the optional breach check from the build (it's always off until the user turns it on) |
+
+## Deploy
+
+`npm run build` produces a fully static `dist/` folder. Put it on any static host:
+
+- **Netlify / Cloudflare Pages:** build command `npm run build`, output directory `dist`. Security headers
+  (CSP, `no-store` on HTML, `no-referrer`, frame denial) come from `client/public/_headers`, which ends up in
+  `dist/_headers`.
+- **GitHub Pages / S3 / anything else:** upload `dist/`. The CSP is also embedded as a `<meta>` tag, but hosts that
+  can't set headers lose `frame-ancestors` and the cache headers. To serve from a sub-path, set Vite's
+  [`base`](https://vite.dev/config/shared-options.html#base).
+- **Docker** (nginx, port 8080, headers from `nginx.conf`):
+
+  ```sh
+  docker build -t passwordr .
+  docker run --rm -p 8080:8080 passwordr   # http://localhost:8080
+  ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build, then builds the Docker image and checks
+the response headers.
+
+## Project layout
+
+```
+client/
+  index.html
+  public/_headers          security headers for Netlify / Cloudflare Pages
+  src/
+    strength/              pure TS strength engine (no React)
+      config.ts            every attacker rate, quantum assumption and threshold, with sources
+      estimate.ts          zxcvbn wrapper → StrengthResult (lazy-loads dictionaries)
+      crackTime.ts         classical scenarios
+      quantum.ts           Grover model + Shor note
+      rating.ts            classical and quantum-resistance ratings
+    generator/             CSPRNG (rejection sampling), random chars, EFF passphrases, strengthen
+    lib/hibp.ts            optional k-anonymity breach check
+    components/, pages/    React UI (shadcn/ui + Tailwind)
+security-headers.ts        single source for the Content-Security-Policy
+nginx.conf, Dockerfile     container deployment
+```
+
+## Methodology
+
+### Effective entropy
+
+zxcvbn estimates **guesses**: how many attempts an attacker with good wordlists and rules needs to reach your
+password. We report **effective entropy = log₂(guesses)**. The familiar `length × log₂(charset)` figure is shown
+separately as a **naive upper bound**. It is only true if every character was chosen at random, which a
+human-picked password never is. (`P@ssw0rd!` has a 59-bit upper bound but about 5 bits of effective entropy.)
+
+For **generated** secrets we know the process, so we report its exact entropy (e.g. 20 chars × log₂ 94 =
+131 bits; 10 EFF words × log₂ 7776 = 129 bits). zxcvbn's estimate is shown next to it. zxcvbn can't tell that a
+string is random and under-rates random characters (about 66 bits for that 131-bit password). It can also
+over-rate a passphrase, because it doesn't know the words were drawn from a 7,776-word list.
+
+### Classical attackers
+
+Time = guesses ÷ rate. All rates are in `client/src/strength/config.ts`:
+
+| Scenario | Rate | Basis |
+| --- | --- | --- |
+| Online, throttled | 10 / hour | NIST SP 800-63B rate limiting (zxcvbn uses 100/h) |
+| Online, unthrottled | 10 / s | network-bound guessing |
+| Offline, slow hash (bcrypt / scrypt / Argon2) | 10⁴ / s | hashcat bcrypt benchmarks, OWASP cost settings |
+| Offline, fast hash (MD5 / SHA-1 / NTLM) | 10¹¹–10¹² / s | one to ~10 current GPUs (hashcat) |
+
+These are order-of-magnitude assumptions. Real attacks depend on the hash, its cost settings and the attacker's
+budget.
+
+### Quantum attackers
+
+- **Grover's algorithm** searches N candidates in about (π/4)·√N oracle calls. A password worth *b* bits
+  classically is therefore worth about **b/2 bits** against a quantum attacker ("post-quantum effective bits").
+- The time shown is a **range** for a **hypothetical** fault-tolerant machine performing 10³–10⁶ Grover iterations
+  per second. No such machine exists. Each iteration has to evaluate the entire hash function reversibly inside an
+  error-corrected circuit, so it is many orders of magnitude slower than a GPU guess. For slow hashes like bcrypt
+  or Argon2 the real figure would be far lower still.
+- Grover iterations are **sequential**. Splitting the search over M machines only cuts the time by **√M**
+  (Zalka 1999), not M. For weak passwords an ordinary GPU cluster is simply faster, and the UI says so.
+- **Shor's algorithm** breaks public-key cryptography (RSA, elliptic curves). It does **not** attack password hashes
+  or symmetric secrets, so it does not weaken passwords at all. We deliberately show no Shor crack time.
+
+### Ratings
+
+| Effective bits | Rating |
+| --- | --- |
+| < 64 | Weak even classically |
+| 64 – 100 | Classically OK, marginal post-quantum |
+| 100 – 128 | Strong |
+| ≥ 128 | Quantum-resistant (≥ 64 bits remain after Grover) |
+
+The classical badge uses zxcvbn's 0–4 score.
+
+### Limitations
+
+- These are **estimates**, not guarantees. zxcvbn is a good model of attackers, not a perfect one, and the attacker
+  rates and quantum assumptions are adjustable guesses.
+- A password that has been **leaked, reused or phished** is weak whatever it scores. Turn on the breach check to
+  catch known leaks.
+- Quantum figures are speculative by nature. They are there to show *scale* (halved bits, √M parallelism), not to
+  predict a date.
+
+## Privacy and security
+
+- All checking and generation happen client-side. There is no backend, no analytics and no logging. The password
+  field disables autocomplete, spellcheck and password-manager capture, and it is not inside a `<form>`, so it can
+  never be submitted into a URL.
+- All randomness comes from `crypto.getRandomValues`, with rejection sampling to avoid modulo bias. ESLint fails the
+  build if `Math.random` appears in the strength, generator or HIBP code.
+- CSP: `default-src 'self'`, no third-party scripts, and `connect-src` limited to the site itself plus
+  `api.pwnedpasswords.com` (used only if you turn on the breach check). Fonts are self-hosted.
+
+## Credits and licenses
+
+- Code: MIT.
+- [zxcvbn-ts](https://github.com/zxcvbn-ts/zxcvbn): MIT.
+- [EFF Large Wordlist](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases): CC BY 3.0 US. See
+  [`client/src/generator/WORDLIST_LICENSE.md`](client/src/generator/WORDLIST_LICENSE.md).
+- Inter and JetBrains Mono fonts: SIL Open Font License 1.1, via Fontsource.
