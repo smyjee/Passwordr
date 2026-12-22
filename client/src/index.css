@@ -2,47 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/*
+ * THEME TOKENS: the only place colours are defined.
+ * Values are HSL triplets so Tailwind's `<alpha-value>` works (see tailwind.config.ts).
+ * Light: white + cobalt. Dark: black + grey + terminal green.
+ * Contrast (WCAG 2.x) is noted against the surface each token sits on.
+ */
+
+/* LIGHT MODE: white + cobalt */
 :root {
+  color-scheme: light;
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 0%;
-  --border: 0 0% 96.47%;
-  --card: 0 0% 96.47%;
-  --card-foreground: 0 0% 0%;
-  --card-border: 0 0% 93%;
-  --sidebar: 180 6.6667% 97.0588%;
-  --sidebar-foreground: 210 25% 7.8431%;
-  --sidebar-border: 205.0000 25.0000% 90.5882%;
-  --sidebar-primary: 203.8863 88.2845% 53.1373%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 211.5789 51.3514% 92.7451%;
-  --sidebar-accent-foreground: 203.8863 88.2845% 53.1373%;
-  --sidebar-ring: 202.8169 89.1213% 53.1373%;
+  --elevate-1: rgba(0,111,185, .05);
+  --elevate-2: rgba(0,111,185, .10);
+  --background: 0 0% 100%;               /* #FFFFFF */
+  --foreground: 209.1 61.4% 11.2%;       /* #0B1D2E very dark cobalt, 17.1:1 on white */
+  --border: 206 51.7% 88.6%;             /* #D3E4F1 */
+  --card: 206.7 69.2% 97.5%;             /* #F4F9FD very light cobalt tint */
+  --card-foreground: 209.1 61.4% 11.2%;  /* 16.1:1 on card */
+  --card-border: 206 51.7% 88.6%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 0%;
-  --popover-border: 0 0% 96%;
-  --primary: 96 85.19% 73.53%;
-  --primary-foreground: 0 0% 0%;
-  --secondary: 0 0% 0%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 0 0% 96.08%;
-  --muted-foreground: 0 0% 52.94%;
-  --accent: 254.21 100% 92.55%;
-  --accent-foreground: 0 0% 0%;
-  --destructive: 2.04 74.62% 61.37%;
+  --popover-foreground: 209.1 61.4% 11.2%;
+  --popover-border: 206 51.7% 88.6%;
+  --primary: 204 100% 36.3%;             /* #006FB9 cobalt, 5.3:1 with white */
+  --primary-foreground: 0 0% 100%;
+  --highlight: 194.8 100% 39%;           /* #0096C7 light cobalt, 3.4:1: borders, icons, hover, large text only */
+  --secondary: 203.5 69.7% 93.5%;        /* #E3F1FA */
+  --secondary-foreground: 204.6 100% 26.3%; /* #004F86, 7.4:1 */
+  --muted: 205 54.5% 95.7%;              /* #EEF5FA */
+  --muted-foreground: 209.1 18.9% 36.3%; /* #4B5D6E, 6.2:1 on muted, 6.4:1 on card */
+  --accent: 196.2 72.2% 92.9%;           /* #E0F3FA */
+  --accent-foreground: 204.6 100% 26.3%; /* #004F86, 7.5:1 */
+  --destructive: 0 66.4% 46.7%;          /* #C62828, 5.6:1 with white */
   --destructive-foreground: 0 0% 100%;
-  --input: 0 0% 0%;
-  --ring: 0 0% 0%;
-  --chart-1: 203.8863 88.2845% 53.1373%;
-  --chart-2: 159.7826 100% 36.0784%;
-  --chart-3: 42.0290 92.8251% 56.2745%;
-  --chart-4: 147.1429 78.5047% 41.9608%;
-  --chart-5: 341.4894 75.2000% 50.9804%;
+  --input: 209.4 18.7% 50.8%;            /* #6A8299: input borders + switch track, 4.0:1 on white (UI >= 3:1) */
+  --ring: 204 100% 36.3%;
+  /* Strength scale: each is >= 4.5:1 on card and background */
+  --strength-very-weak: 0 73.7% 41.8%;   /* #B91C1C */
+  --strength-weak: 17.5 88.3% 40.4%;     /* #C2410C */
+  --strength-moderate: 35.5 91.7% 32.9%; /* #A16207 */
+  --strength-strong: 142.4 71.8% 29.2%;  /* #15803D */
+  --strength-very-strong: 192.9 82.3% 31%; /* #0E7490 */
+  --sidebar: 206.7 69.2% 97.5%;
+  --sidebar-foreground: 209.1 61.4% 11.2%;
+  --sidebar-border: 206 51.7% 88.6%;
+  --sidebar-primary: 204 100% 36.3%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 196.2 72.2% 92.9%;
+  --sidebar-accent-foreground: 204.6 100% 26.3%;
+  --sidebar-ring: 204 100% 36.3%;
+  --chart-1: 204 100% 36.3%;
+  --chart-2: 194.8 100% 39%;
+  --chart-3: 35.5 91.7% 32.9%;
+  --chart-4: 142.4 71.8% 29.2%;
+  --chart-5: 0 73.7% 41.8%;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
@@ -87,46 +102,55 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* DARK MODE: black + grey + terminal green */
 .dark {
+  color-scheme: dark;
   --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --badge-outline: rgba(255,255,255, .08);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 0%;
-  --foreground: 200 6.6667% 91.1765%;
-  --border: 210 5.2632% 14.9020%;
-  --card: 228 9.8039% 10%;
-  --card-foreground: 0 0% 85.0980%;
-  --card-border: 210 5.2632% 14.902%;
-  --sidebar: 228 9.8039% 10%;
-  --sidebar-foreground: 0 0% 85.0980%;
-  --sidebar-border: 205.7143 15.7895% 26.0784%;
-  --sidebar-primary: 202.8169 89.1213% 53.1373%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 205.7143 70% 7.8431%;
-  --sidebar-accent-foreground: 203.7736 87.6033% 52.5490%;
-  --sidebar-ring: 202.8169 89.1213% 53.1373%;
-  --popover: 0 0% 0%;
-  --popover-foreground: 200 6.6667% 91.1765%;
-  --popover-border: 0 0% 5%;
-  --primary: 203.7736 87.6033% 52.5490%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 195.0000 15.3846% 94.9020%;
-  --secondary-foreground: 210 25% 7.8431%;
-  --muted: 0 0% 9.4118%;
-  --muted-foreground: 210 3.3898% 46.2745%;
-  --accent: 205.7143 70% 7.8431%;
-  --accent-foreground: 203.7736 87.6033% 52.5490%;
-  --destructive: 356.3033 90.5579% 54.3137%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 207.6923 27.6596% 18.4314%;
-  --ring: 202.8169 89.1213% 53.1373%;
-  --chart-1: 203.8863 88.2845% 53.1373%;
-  --chart-2: 159.7826 100% 36.0784%;
-  --chart-3: 42.0290 92.8251% 56.2745%;
-  --chart-4: 147.1429 78.5047% 41.9608%;
-  --chart-5: 341.4894 75.2000% 50.9804%;
+  --background: 0 0% 3.9%;               /* #0A0A0A */
+  --foreground: 0 0% 90.2%;              /* #E6E6E6, 15.9:1 on bg */
+  --border: 0 0% 22.7%;                  /* #3A3A3A */
+  --card: 0 0% 10.2%;                    /* #1A1A1A */
+  --card-foreground: 0 0% 90.2%;         /* 13.9:1 on card */
+  --card-border: 0 0% 22.7%;
+  --popover: 0 0% 10.2%;
+  --popover-foreground: 0 0% 90.2%;
+  --popover-border: 0 0% 22.7%;
+  --primary: 109.6 92% 55.7%;            /* #4AF626 terminal green */
+  --primary-foreground: 0 0% 0%;         /* black on green, 14.5:1 */
+  --highlight: 109.6 92% 55.7%;
+  --secondary: 0 0% 16.5%;               /* #2A2A2A */
+  --secondary-foreground: 0 0% 90.2%;    /* 11.5:1 */
+  --muted: 0 0% 16.5%;                   /* #2A2A2A */
+  --muted-foreground: 0 0% 63.9%;        /* #A3A3A3, 5.7:1 on muted, 6.9:1 on card */
+  --accent: 0 0% 16.5%;
+  --accent-foreground: 109.6 92% 55.7%;  /* 9.9:1 */
+  --destructive: 0 90.6% 70.8%;          /* #F87171 */
+  --destructive-foreground: 0 0% 0%;     /* 7.6:1 */
+  --input: 0 0% 43.1%;                   /* #6E6E6E: input borders + switch track, 3.4:1 on card */
+  --ring: 109.6 92% 55.7%;
+  /* Strength scale: no lime green, so "strong" never reads as the accent */
+  --strength-very-weak: 0 90.6% 70.8%;   /* #F87171 */
+  --strength-weak: 27 96% 61%;           /* #FB923C */
+  --strength-moderate: 47.9 95.8% 53.1%; /* #FACC15 */
+  --strength-strong: 172.5 66% 50.4%;    /* #2DD4BF teal */
+  --strength-very-strong: 198.4 93.2% 59.6%; /* #38BDF8 sky */
+  --sidebar: 0 0% 10.2%;
+  --sidebar-foreground: 0 0% 90.2%;
+  --sidebar-border: 0 0% 22.7%;
+  --sidebar-primary: 109.6 92% 55.7%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 16.5%;
+  --sidebar-accent-foreground: 109.6 92% 55.7%;
+  --sidebar-ring: 109.6 92% 55.7%;
+  --chart-1: 109.6 92% 55.7%;
+  --chart-2: 198.4 93.2% 59.6%;
+  --chart-3: 47.9 95.8% 53.1%;
+  --chart-4: 172.5 66% 50.4%;
+  --chart-5: 0 90.6% 70.8%;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
   --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);

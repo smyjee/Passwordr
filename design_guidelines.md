@@ -45,9 +45,9 @@ never show more precision or certainty than the estimates have.
 
 ## Page structure
 
-1. **Header** (`border-b`): lock icon, "Passwordr", tagline "Password strength, classical and post-quantum", and
+1. **Header** (`border-b`): lock icon, "Passwordr", tagline "Check your password. Quantum-proof it.", and
    a theme toggle.
-2. **Check your password** card:
+2. **Password Strength Meter** card:
    - A "Stays in your browser" badge.
    - Password input (`h-11`, monospace) with a show/hide button inside the field on the right.
    - Breach-check toggle, only when the build enables it. It is **off by default**, and its label explains that
@@ -121,7 +121,19 @@ The strength tokens `strength-very-weak`, `-weak`, `-moderate`, `-strong` and `-
 | Strong (3) | strong | Quantum-resistant | very-strong |
 | Very strong (4) | very-strong | | |
 
-Light and dark themes are both supported through CSS variables and the header toggle.
+Each tone also has an icon (ShieldX, ShieldAlert, Shield, ShieldCheck, ShieldPlus) shown in the rating badge, so
+a rating never relies on colour alone. Rating badges wrap inside their card; they are never truncated.
+
+All colours are CSS variables in `client/src/index.css` (`:root` for light, `.dark` for dark); components use
+only the Tailwind token names, never hex values. The initial theme follows `prefers-color-scheme`, and the header
+toggle overrides it.
+
+- **Light (white + cobalt):** white background, very light cobalt cards (#F4F9FD), dark-cobalt text (#0B1D2E).
+  Primary is cobalt #006FB9 (buttons, links, focus rings). `highlight` (#0096C7) is used only for borders, icons,
+  hover and large text, because it is 3.4:1 on white.
+- **Dark (black + grey + terminal green):** #0A0A0A background, #1A1A1A / #2A2A2A surfaces, grey borders and
+  muted text. Primary is terminal green #4AF626, with black text on green. Bit counts use the monospace font.
+  The strength scale avoids lime: strong is teal, very strong is sky blue.
 
 ## Interaction
 

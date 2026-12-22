@@ -24,7 +24,7 @@ import { analyze } from "@/strength/estimate";
 import { quantumRating } from "@/strength/rating";
 import { DEFAULT_TARGET_BITS } from "@/strength/config";
 import type { StrengthResult } from "@/strength/types";
-import { classicalTone, formatBits, quantumTone } from "@/lib/strength-ui";
+import { classicalTone, formatBits, quantumTone, RATING_BADGE_CLASSES } from "@/lib/strength-ui";
 import { CopyButton } from "./copy-button";
 
 type Mode = "random" | "passphrase" | "strengthen";
@@ -55,10 +55,12 @@ function SuggestionCard({ s, index }: { s: Suggestion; index: number }) {
         <Badge variant="secondary" title={s.breakdown}>
           {formatBits(s.bits)} entropy
         </Badge>
-        <Badge variant="outline" className={`${ct.text} border-current`}>
+        <Badge variant="outline" className={`${ct.text} ${RATING_BADGE_CLASSES}`}>
+          <ct.icon className="h-3 w-3 shrink-0" aria-hidden="true" />
           Classical: {s.analysis.classicalRating.label}
         </Badge>
-        <Badge variant="outline" className={`${qt.text} border-current`}>
+        <Badge variant="outline" className={`${qt.text} ${RATING_BADGE_CLASSES}`}>
+          <qt.icon className="h-3 w-3 shrink-0" aria-hidden="true" />
           Post-quantum: {formatBits(s.bits / 2)} · {qr.label}
         </Badge>
       </div>

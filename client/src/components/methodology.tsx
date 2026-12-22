@@ -12,7 +12,7 @@ export function Methodology() {
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>
         <button
-          className="w-full flex items-center justify-between gap-4 p-3 rounded-lg border hover-elevate text-left"
+          className="w-full flex items-center justify-between gap-4 p-3 rounded-lg border hover-elevate hover:border-highlight text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="button-methodology"
         >
           <span className="flex items-center gap-2 font-medium text-sm">
@@ -22,12 +22,13 @@ export function Methodology() {
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="prose prose-sm dark:prose-invert max-w-none px-1 pt-4 text-muted-foreground space-y-3" data-testid="text-methodology">
+        <div className="prose prose-sm dark:prose-invert max-w-none prose-a:text-primary prose-strong:text-foreground px-1 pt-4 text-muted-foreground space-y-3" data-testid="text-methodology">
           <p>
             <strong>Guesses.</strong> We use{" "}
-            <a href="https://github.com/zxcvbn-ts/zxcvbn" target="_blank" rel="noreferrer noopener">zxcvbn-ts</a>,
-            which estimates how many guesses a smart attacker needs. It checks common-password lists, English words,
-            names, keyboard patterns, l33t substitutions, dates, repeats and sequences.{" "}
+            <a href="https://github.com/zxcvbn-ts/zxcvbn" target="_blank" rel="noopener noreferrer">zxcvbn-ts</a>, a
+            version of Dropbox&rsquo;s password strength estimator (MIT-licensed), which estimates how many guesses
+            a smart attacker needs. It checks common-password lists, English words, names, keyboard patterns, l33t
+            substitutions, dates, repeats and sequences.{" "}
             <strong>Effective entropy = log₂(guesses).</strong> The &ldquo;naive upper bound&rdquo; (character set ^ length)
             is what the password would be worth if every character were random. It is shown only for comparison.
           </p>
