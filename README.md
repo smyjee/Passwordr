@@ -1,5 +1,7 @@
 # Passwordr
 
+**Check your password. Quantum-proof it.**
+
 A password strength checker and generator that runs entirely in your browser.
 
 - **Checks** a password with [zxcvbn-ts](https://github.com/zxcvbn-ts/zxcvbn), which models how real attackers

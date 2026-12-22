@@ -77,18 +77,13 @@ export default {
           foreground: "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
           border: "var(--sidebar-accent-border)"
         },
-        status: {
-          online: "rgb(34 197 94)",
-          away: "rgb(245 158 11)",
-          busy: "rgb(239 68 68)",
-          offline: "rgb(156 163 175)",
-        },
+        highlight: "hsl(var(--highlight) / <alpha-value>)",
         strength: {
-          "very-weak": "rgb(239 68 68)",
-          "weak": "rgb(249 115 22)",
-          "moderate": "rgb(234 179 8)",
-          "strong": "rgb(34 197 94)",
-          "very-strong": "rgb(16 185 129)",
+          "very-weak": "hsl(var(--strength-very-weak) / <alpha-value>)",
+          weak: "hsl(var(--strength-weak) / <alpha-value>)",
+          moderate: "hsl(var(--strength-moderate) / <alpha-value>)",
+          strong: "hsl(var(--strength-strong) / <alpha-value>)",
+          "very-strong": "hsl(var(--strength-very-strong) / <alpha-value>)",
         },
       },
       fontFamily: {

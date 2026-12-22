@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Eye, EyeOff, Lightbulb, Loader2, Lock, Search, Shield, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Lightbulb, Loader2, Lock, Search, Shield, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { checkPwned, HIBP_AVAILABLE } from "@/lib/hibp";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StrengthResult } from "@/components/strength-result";
 import { GeneratorPanel } from "@/components/generator-panel";
+import { HibpMessage, type HibpState } from "@/components/hibp-message";
 import { analyze, loadEstimator } from "@/strength/estimate";
 import type { StrengthResult as Result } from "@/strength/types";
 
@@ -28,7 +29,7 @@ function Header() {
                 Passwordr
               </h1>
               <p className="text-xs md:text-sm text-muted-foreground">
-                Password strength, classical and post-quantum
+                Check your password. Quantum-proof it.
               </p>
             </div>
           </div>
@@ -45,7 +46,7 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hibpEnabled, setHibpEnabled] = useState(false); // off by default, opt-in only
-  const [pwned, setPwned] = useState<{ count: number } | { error: string } | null>(null);
+  const [pwned, setPwned] = useState<HibpState | null>(null);
   const requestId = useRef(0);
 
   const hasPassword = password.length > 0;
@@ -63,7 +64,7 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
           const p = await checkPwned(password);
           if (id === requestId.current) setPwned(p);
         } catch {
-          if (id === requestId.current) setPwned({ error: "The breach check failed (network or service error)." });
+          if (id === requestId.current) setPwned({ error: true });
         }
       }
     } catch {
@@ -82,9 +83,11 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
   };
 
   return (
-    <Card className="p-6 md:p-8 shadow-lg space-y-6">
+    <Card className="p-6 md:p-8 shadow-lg space-y-6" role="region" aria-labelledby="password-strength-meter">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h2 className="text-xl md:text-2xl font-semibold">Check your password</h2>
+        <h2 id="password-strength-meter" className="text-xl md:text-2xl font-semibold">
+          Password Strength Meter
+        </h2>
         <Badge variant="secondary" className="gap-1.5 text-xs" title="Nothing you type is sent over the network">
           <Shield className="h-3 w-3" />
           Stays in your browser
@@ -170,31 +173,7 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      {pwned && (
-        <div
-          className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
-            "count" in pwned && pwned.count > 0 ? "border-strength-very-weak/40 text-strength-very-weak" : ""
-          }`}
-          data-testid="text-hibp-result"
-        >
-          {"error" in pwned ? (
-            <span className="text-muted-foreground">{pwned.error}</span>
-          ) : pwned.count > 0 ? (
-            <>
-              <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
-              <span>
-                Found in known breaches {pwned.count.toLocaleString("en-US")} times. Attackers try these first, so do not
-                use this password, whatever the estimate below says.
-              </span>
-            </>
-          ) : (
-            <>
-              <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-strength-strong" />
-              <span className="text-muted-foreground">Not found in Have I Been Pwned&rsquo;s breach corpus.</span>
-            </>
-          )}
-        </div>
-      )}
+      {pwned && <HibpMessage pwned={pwned} />}
 
       <AnimatePresence>
         {result && (
@@ -210,7 +189,7 @@ function PasswordChecker({ password, onPasswordChange }: { password: string; onP
 function InfoCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <Card className="p-6 space-y-4">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</div>
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-highlight/10 text-highlight">{icon}</div>
       <h3 className="font-semibold">{title}</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
     </Card>
@@ -250,20 +229,20 @@ function Footer() {
         <p>Runs entirely in your browser. No passwords are sent, logged or stored.</p>
         <p className="text-xs">
           Strength estimates by{" "}
-          <a className="underline hover:text-foreground" href="https://github.com/zxcvbn-ts/zxcvbn" target="_blank" rel="noreferrer noopener">
+          <a className="underline underline-offset-2 hover:text-primary hover:decoration-highlight" href="https://github.com/zxcvbn-ts/zxcvbn" target="_blank" rel="noopener noreferrer">
             zxcvbn-ts
           </a>{" "}
           (MIT). Passphrases use the{" "}
           <a
-            className="underline hover:text-foreground"
+            className="underline underline-offset-2 hover:text-primary hover:decoration-highlight"
             href="https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases"
             target="_blank"
-            rel="noreferrer noopener"
+            rel="noopener noreferrer"
           >
             EFF large wordlist
           </a>{" "}
           (
-          <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noreferrer noopener">
+          <a className="underline underline-offset-2 hover:text-primary hover:decoration-highlight" href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener noreferrer">
             CC BY 3.0 US
           </a>
           ).
